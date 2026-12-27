@@ -1,0 +1,51 @@
+{
+ "formato": 1,
+ "numero": 20261227231212,
+ "fecha": "2026-12-27T23:12:12Z",
+ "archivo": "banco-8120123dae749d89.zip",
+ "sha256": "8120123dae749d89b4b67812ea78e87948503cc72a98642dfcde62d3353b0533",
+ "tamano": 5805230,
+ "huellas": 122644,
+ "reglas": 5091,
+ "controladores": 4152,
+ "apps": 615,
+ "fuentes": [
+  {
+   "nombre": "Propias",
+   "cantidad": 0
+  },
+  {
+   "nombre": "signature-base",
+   "cantidad": 1177
+  },
+  {
+   "nombre": "ESET",
+   "cantidad": 1037
+  },
+  {
+   "nombre": "Cisco Talos",
+   "cantidad": 7197
+  },
+  {
+   "nombre": "Unit 42",
+   "cantidad": 110546
+  },
+  {
+   "nombre": "PRODAFT",
+   "cantidad": 2787
+  },
+  {
+   "nombre": "YARA Forge",
+   "cantidad": 5091
+  },
+  {
+   "nombre": "LOLDrivers",
+   "cantidad": 4152
+  },
+  {
+   "nombre": "Apps espía",
+   "cantidad": 615
+  }
+ ],
+ "fallos": []
+}
