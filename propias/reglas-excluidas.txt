@@ -1,0 +1,2 @@
+# Reglas que dan falsas alarmas. Una línea por regla:
+# nombre_de_la_regla;motivo;https://enlace a la prueba

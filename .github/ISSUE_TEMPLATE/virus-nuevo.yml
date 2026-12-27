@@ -1,0 +1,25 @@
+name: Virus que no se detecta
+description: Avisa de un virus que falta
+labels: [virus-nuevo]
+body:
+  - type: markdown
+    attributes:
+      value: '**Esta página es pública.** No subas archivos sospechosos, contraseñas ni datos personales.'
+  - type: input
+    id: huella
+    attributes:
+      label: 'SHA256 del archivo. No subas el archivo'
+    validations:
+      required: true
+  - type: input
+    id: prueba
+    attributes:
+      label: 'Enlace que demuestra que es un virus'
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: 'Qué hacía en el PC'
+    validations:
+      required: false

@@ -1,0 +1,6 @@
+salida/
+*.pem
+*.key
+*.exe
+__pycache__/
+!publica.pem

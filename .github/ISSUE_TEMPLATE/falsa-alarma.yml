@@ -1,0 +1,25 @@
+name: Falsa alarma
+description: Un programa bueno sale como virus
+labels: [falsa-alarma]
+body:
+  - type: markdown
+    attributes:
+      value: '**Esta página es pública.** No subas archivos sospechosos, contraseñas ni datos personales.'
+  - type: input
+    id: programa
+    attributes:
+      label: 'Nombre del programa y su página oficial'
+    validations:
+      required: true
+  - type: input
+    id: motivo
+    attributes:
+      label: 'Motivo o regla que sale en Resultados'
+    validations:
+      required: true
+  - type: input
+    id: huella
+    attributes:
+      label: 'SHA256 del archivo, si lo sabes'
+    validations:
+      required: false

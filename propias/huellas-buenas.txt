@@ -1,0 +1,2 @@
+# Programas buenos que daban falsa alarma. Una línea por programa:
+# sha256;nombre del programa;https://enlace a su página oficial

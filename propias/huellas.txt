@@ -1,0 +1,2 @@
+# Virus añadidos por nosotros. Una línea por virus:
+# sha256;nombre del virus;https://enlace a la prueba

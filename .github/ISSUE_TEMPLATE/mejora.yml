@@ -1,0 +1,19 @@
+name: Fallo o idea
+description: Algo no funciona o se puede mejorar
+labels: [mejora]
+body:
+  - type: markdown
+    attributes:
+      value: '**Esta página es pública.** No subas archivos sospechosos, contraseñas ni datos personales.'
+  - type: textarea
+    id: que
+    attributes:
+      label: 'Qué pasa o qué mejorarías'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 'Versión de MiAntivirus y de Windows'
+    validations:
+      required: false

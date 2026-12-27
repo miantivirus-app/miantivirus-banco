@@ -1,0 +1,66 @@
+name: Actualizar el banco
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: banco
+jobs:
+  banco:
+    runs-on: windows-latest
+    environment: publicar
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Descargar YARA-X y comprobar su huella
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest 'https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-pc-windows-msvc.zip' -OutFile "$env:RUNNER_TEMP\yr.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\yr.zip").Hash -ne '9798c3bcb81652df005f00b9b72e92732c998e925a2973dbd2558ad6f5ccc0ea') { throw 'La huella de YARA-X no coincide' }
+          Expand-Archive "$env:RUNNER_TEMP\yr.zip" "$env:RUNNER_TEMP\yr"
+      - name: Construir
+        run: |
+          python -I construir.py construir --salida salida --yr "$env:RUNNER_TEMP\yr\yr.exe" --limpios C:\Windows\System32 C:\Windows\SysWOW64 'C:\Program Files' 'C:\Program Files (x86)'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Firmar
+        env:
+          CLAVE_BANCO: ${{ secrets.CLAVE_BANCO }}
+        run: |
+          $f = "$env:RUNNER_TEMP\clave.pem"
+          try {
+            [IO.File]::WriteAllText($f, $env:CLAVE_BANCO)
+            python -I construir.py firmar --salida salida --clave $f
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally { Remove-Item $f -Force -ErrorAction SilentlyContinue }
+          python -I construir.py comprobar --salida salida --publica publica.pem
+          exit $LASTEXITCODE
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          gh release view banco *> $null
+          if ($LASTEXITCODE) { gh release create banco --title 'Banco de virus' --notes 'Huellas y reglas firmadas. Aquí no hay virus.'; if ($LASTEXITCODE) { exit 1 } }
+          # Primero el banco y al final la firma: así nunca se anuncia algo que aún no está.
+          gh release upload banco (Get-Item salida\banco-*.zip).FullName --clobber; if ($LASTEXITCODE) { exit 1 }
+          gh release upload banco salida\banco.json --clobber; if ($LASTEXITCODE) { exit 1 }
+          $l = gh release view banco --json assets | ConvertFrom-Json
+          $l.assets | Where-Object name -like 'banco-*.zip' | Sort-Object { [datetime]$_.createdAt } -Descending | Select-Object -Skip 4 | ForEach-Object { gh release delete-asset banco $_.name --yes }
+          exit 0
+      - name: Guardar el resumen
+        run: |
+          # El cambio en el resumen también evita que GitHub apague la tarea por falta de actividad.
+          Copy-Item salida\manifiesto.json resumen.json; Copy-Item salida\falsas-alarmas.csv falsas-alarmas.csv
+          $ultimo = git log -1 --format=%ct -- resumen.json
+          if ($ultimo -and ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$ultimo) -lt 82800) { exit 0 }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add resumen.json falsas-alarmas.csv
+          git commit -m 'Resumen del banco'
+          git push
+          exit $LASTEXITCODE
