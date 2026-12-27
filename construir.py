@@ -11,7 +11,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 SITIOS = {'github.com', 'api.github.com', 'raw.githubusercontent.com', 'codeload.github.com', 'objects.githubusercontent.com',
-          'release-assets.githubusercontent.com', 'www.loldrivers.io'}
+          'release-assets.githubusercontent.com', 'www.loldrivers.io', 'phish.co.za', 'tranco-list.eu'}
 SHA = re.compile(r'(?<![0-9A-Za-z])[0-9A-Fa-f]{64}(?![0-9A-Za-z])')
 VACIO = hashlib.sha256(b'').hexdigest()
 MB = 1 << 20
@@ -111,6 +111,58 @@ def de_yara_forge():
         t = z.read(x).decode('utf-8').replace('\r\n', '\n')
     minimo(re.findall(r'(?m)^(?:private )?rule ', t), 500, 'YARA Forge')
     return t
+
+
+# Sitios donde cualquiera puede abrir una página: ahí sí cuentan las direcciones que cuelgan de ellos.
+ALOJAMIENTOS = set("""github.io gitlab.io pages.dev workers.dev r2.dev web.app firebaseapp.com vercel.app netlify.app weebly.com weeblysite.com wixsite.com wixstudio.com
+blogspot.com wordpress.com 000webhostapp.com webflow.io framer.app framer.website square.site myshopify.com amazonaws.com azurewebsites.net windows.net cloudfront.net herokuapp.com
+onrender.com glitch.me replit.app repl.co surge.sh ngrok.io ngrok-free.app trycloudflare.com godaddysites.com strikingly.com jimdosite.com jimdofree.com tumblr.com notion.site
+mystrikingly.com duckdns.org ddns.net hopto.org no-ip.org altervista.org azurefd.net azurestaticapps.net appspot.com run.app fly.dev railway.app lovable.app bubbleapps.io softr.app""".split())
+DOMINIO = re.compile(r'(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z][a-z0-9-]{1,62}')
+
+
+def filtrar_webs(dominios, populares):
+    """Quita las páginas muy conocidas: una falsa alarma ahí haría desconfiar de todo lo demás."""
+    r = set()
+    for d in dominios:
+        d = d.strip().lower().removeprefix('www.')
+        if not DOMINIO.fullmatch(d) or populares.get(d, 10 ** 9) <= 200000:
+            continue
+        p = d.split('.')
+        padres = ['.'.join(p[i:]) for i in range(1, len(p) - 1)]
+        if any(populares.get(x, 10 ** 9) <= 5000 and x not in ALOJAMIENTOS for x in padres):
+            continue
+        r.add(d)
+    return r
+
+
+def de_webs():
+    datos = descargar('https://phish.co.za/latest/phishing-domains-ACTIVE.txt', 60)
+    suma = descargar('https://raw.githubusercontent.com/Phishing-Database/checksums/refs/heads/master/phishing-domains-ACTIVE.txt.sha256', 1).decode('ascii', 'ignore')
+    if suma.split()[0].lower() != hashlib.sha256(datos).hexdigest():
+        raise ValueError('La huella de las páginas falsas no coincide')
+    with zipfile.ZipFile(io.BytesIO(descargar('https://tranco-list.eu/top-1m.csv.zip', 40))) as z:
+        populares = {}
+        for l in z.read('top-1m.csv').decode('ascii', 'ignore').splitlines()[:200000]:
+            n, _, d = l.partition(',')
+            populares[d.strip().lower()] = int(n)
+    minimo(populares, 150000, 'Páginas conocidas')
+    return minimo(filtrar_webs(datos.decode('utf-8', 'ignore').splitlines(), populares), 50000, 'Páginas falsas')
+
+
+def de_extensiones():
+    """id -> (A = confirmada, R = por revisar, nombre)."""
+    t = descargar('https://raw.githubusercontent.com/The-Privacy-Commons-Institute/chrome-mal-ids/master/data/current-list-meta.csv', 40).decode('utf-8', 'ignore')
+    r = {}
+    for x in csv.DictReader(io.StringIO(t)):
+        i, analisis = (x.get('EXTID') or '').strip(), x.get('TPCI-BEHAVIORAL') or ''
+        if not re.fullmatch('[a-p]{32}', i) or analisis == 'below-threshold':
+            continue
+        # Las importadas de otras listas sin revisar no dan riesgo alto por sí solas.
+        segura = analisis == 'malicious' or ('_Import' not in x['CONTRIB-METHOD'] and 'csv_import' not in x['CONTRIB-METHOD'] and x.get('CONFIRM-MAL') == '1')
+        nombre = re.sub(r'[^\w .\-]', '', x.get('EXTID-NAME') or '').strip()[:60]
+        r[i] = ('A' if segura and x.get('OWNERSHIP-TRANSFER') != '1' else 'R', nombre)
+    return minimo(r, 3000, 'Extensiones')
 
 
 # ---------- LISTAS PROPIAS ----------
@@ -215,6 +267,10 @@ def construir(o):
     drivers = fuente('LOLDrivers', de_controladores, True)
     apps = fuente('Apps espía', de_apps, True)
 
+    # Si estas dos fallan, los programas conservan las que ya tenían.
+    webs = fuente('Phishing.Database', de_webs) or set()
+    extensiones = fuente('chrome-mal-ids', de_extensiones) or {}
+
     archivos = programas(o.limpios, o.tope)
     if len(archivos) < o.minimo_limpios:
         raise SystemExit(f'Hay pocos programas buenos para la prueba: {len(archivos)}')
@@ -240,6 +296,10 @@ def construir(o):
         'controladores.txt': '\n'.join(sorted(h.upper() for h in drivers)).encode('utf-8'),
         'apps-espia.txt': '\n'.join(f'{k};{v}' for k, v in sorted(apps.items())).encode('utf-8'),
         'LICENCIAS.md': (AQUI / 'LICENCIAS.md').read_bytes()}
+    if webs:
+        piezas['webs.bin'] = b''.join(sorted({hashlib.sha256(d.encode('ascii')).digest()[:8] for d in webs}))
+    if extensiones:
+        piezas['extensiones.txt'] = '\n'.join(f'{k};{v[0]};{v[1]}' for k, v in sorted(extensiones.items())).encode('utf-8')
     b = io.BytesIO()
     with zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for n, d in piezas.items():
@@ -252,7 +312,7 @@ def construir(o):
     ahora = datetime.now(timezone.utc)
     m = {'formato': 1, 'numero': int(ahora.strftime('%Y%m%d%H%M%S')), 'fecha': ahora.strftime('%Y-%m-%dT%H:%M:%SZ'),
          'archivo': f'banco-{h[:16]}.zip', 'sha256': h, 'tamano': len(datos),
-         'huellas': len(huellas), 'reglas': len(re.findall(r'(?m)^(?:private )?rule ', reglas)), 'controladores': len(drivers), 'apps': len(apps),
+         'huellas': len(huellas), 'reglas': len(re.findall(r'(?m)^(?:private )?rule ', reglas)), 'controladores': len(drivers), 'apps': len(apps), 'webs': len(webs), 'extensiones': len(extensiones),
          'fuentes': fuentes, 'fallos': fallos}
     (salida / 'manifiesto.json').write_text(json.dumps(m, ensure_ascii=False, indent=1), 'utf-8')
     with open(salida / 'falsas-alarmas.csv', 'w', encoding='utf-8', newline='') as f:

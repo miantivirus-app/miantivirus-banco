@@ -12,6 +12,10 @@ El banco reúne trabajo de otras personas. Cada parte conserva su autor y su lic
 | [malware-ioc](https://github.com/prodaft/malware-ioc) | PRODAFT | MIT |
 | [LOLDrivers](https://www.loldrivers.io) | Proyecto LOLDrivers | Apache 2.0 |
 | [stalkerware-indicators](https://github.com/AssoEchap/stalkerware-indicators) | Echap | CC BY 4.0 (lista adaptada) |
+| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | Mitchell Krog, Nissar Chababy y colaboradores | MIT |
+| [chrome-mal-ids](https://github.com/The-Privacy-Commons-Institute/chrome-mal-ids) | The Privacy Commons Institute | CC BY 4.0 (lista adaptada) |
+
+Para no marcar páginas buenas se consulta la lista de sitios más visitados de [Tranco](https://tranco-list.eu). No se vuelve a publicar.
 
 Cambios hechos aquí: se unen las listas, se quitan repetidos y se retiran las reglas y huellas que saltan con programas buenos.
 
