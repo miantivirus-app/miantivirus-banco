@@ -1,14 +1,16 @@
 {
  "formato": 1,
- "numero": 20261227231212,
- "fecha": "2026-12-27T23:12:12Z",
- "archivo": "banco-8120123dae749d89.zip",
- "sha256": "8120123dae749d89b4b67812ea78e87948503cc72a98642dfcde62d3353b0533",
- "tamano": 5805230,
+ "numero": 20261228224803,
+ "fecha": "2026-12-28T22:48:03Z",
+ "archivo": "banco-0d8a7848caf159f1.zip",
+ "sha256": "0d8a7848caf159f1a2551d4abd7d20202542be894d39c2351de13de1071722d2",
+ "tamano": 9021780,
  "huellas": 122644,
  "reglas": 5091,
  "controladores": 4152,
  "apps": 615,
+ "webs": 379504,
+ "extensiones": 9513,
  "fuentes": [
   {
    "nombre": "Propias",
@@ -45,6 +47,14 @@
   {
    "nombre": "Apps espía",
    "cantidad": 615
+  },
+  {
+   "nombre": "Phishing.Database",
+   "cantidad": 379504
+  },
+  {
+   "nombre": "chrome-mal-ids",
+   "cantidad": 9513
   }
  ],
  "fallos": []
