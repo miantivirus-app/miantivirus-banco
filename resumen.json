@@ -1,15 +1,15 @@
 {
  "formato": 1,
- "numero": 20261230065435,
- "fecha": "2026-12-30T06:54:35Z",
- "archivo": "banco-0d8a7848caf159f1.zip",
- "sha256": "0d8a7848caf159f1a2551d4abd7d20202542be894d39c2351de13de1071722d2",
- "tamano": 9021780,
+ "numero": 20261231065217,
+ "fecha": "2026-12-31T06:52:17Z",
+ "archivo": "banco-3c2bf913e92c4264.zip",
+ "sha256": "3c2bf913e92c42645197ee94538b0eef8e8c55452f51ae7376574d7f6000fd07",
+ "tamano": 9021786,
  "huellas": 122644,
  "reglas": 5091,
  "controladores": 4152,
  "apps": 615,
- "webs": 379504,
+ "webs": 379505,
  "extensiones": 9513,
  "fuentes": [
   {
@@ -50,7 +50,7 @@
   },
   {
    "nombre": "Phishing.Database",
-   "cantidad": 379504
+   "cantidad": 379505
   },
   {
    "nombre": "chrome-mal-ids",
